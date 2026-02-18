@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mercury AI - Free Tier</title>
+
+  <style>
+    :root{
+      --bg:#070b14;
+      --border:rgba(255,255,255,.08);
+      --text:#e5e7eb;
+      --muted:#94a3b8;
+      --accent:#38bdf8;
+      --shadow:0 20px 60px rgba(0,0,0,.65);
+      --radius:20px;
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:
+        radial-gradient(900px 700px at 20% 10%, rgba(56,189,248,.18), transparent 60%),
+        radial-gradient(900px 700px at 80% 20%, rgba(99,102,241,.12), transparent 60%),
+        radial-gradient(900px 700px at 50% 100%, rgba(34,197,94,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:18px;
+    }
+
+    .app{
+      width:min(900px, 100%);
+      height:min(720px, 95vh);
+      background:rgba(255,255,255,.02);
+      border:1px solid var(--border);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      backdrop-filter: blur(10px);
+    }
+
+    header{
+      padding:16px 18px;
+      border-bottom:1px solid var(--border);
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      background:rgba(0,0,0,.18);
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+
+    .planet{
+      width:36px;
+      height:36px;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, #fff, #38bdf8 35%, #0ea5e9 65%, #0b1220 100%);
+      box-shadow:0 0 25px rgba(56,189,248,.35);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .planet::after{
+      content:"";
+      position:absolute;
+      width:65px;
+      height:18px;
+      border:2px solid rgba(255,255,255,.35);
+      border-left:none;
+      border-right:none;
+      border-radius:50%;
+      transform: rotate(-18deg);
+      top:10px;
+      left:-12px;
+      opacity:.45;
+    }
+
+    .brand h1{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.4px;
+    }
+
+    .brand p{
+      margin:2px 0 0 0;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .badge{
+      font-size:12px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background:rgba(56,189,248,.08);
+      color:var(--accent);
+      font-weight:700;
+    }
+
+    #chat{
+      flex:1;
+      padding:18px;
+      overflow:auto;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+
+    .msg{
+      max-width:78%;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      font-size:14px;
+      line-height:1.45;
+      white-space:pre-wrap;
+      word-wrap:break-word;
+    }
+
+    .user{
+      align-self:flex-end;
+      background:rgba(56,189,248,.12);
+      border:1px solid rgba(56,189,248,.25);
+    }
+
+    .bot{
+      align-self:flex-start;
+      background:rgba(255,255,255,.03);
+    }
+
+    footer{
+      padding:14px;
+      border-top:1px solid var(--border);
+      display:flex;
+      gap:10px;
+      background:rgba(0,0,0,.18);
+    }
+
+    textarea{
+      flex:1;
+      resize:none;
+      height:46px;
+      max-height:160px;
+      padding:12px 14px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.25);
+      color:var(--text);
+      outline:none;
+      font-size:14px;
+    }
+
+    button{
+      width:56px;
+      height:46px;
+      border-radius:16px;
+      border:1px solid rgba(56,189,248,.35);
+      background:rgba(56,189,248,.16);
+      color:var(--accent);
+      font-size:18px;
+      font-weight:900;
+      cursor:pointer;
+      transition:.15s ease;
+    }
+
+    button:hover{
+      transform: translateY(-1px);
+      background:rgba(56,189,248,.22);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="planet"></div>
+        <div>
+          <h1>Mercury AI</h1>
+          <p>Fast • Logical • Space vibes</p>
+        </div>
+      </div>
+      <div class="badge">Gemini Free Tier</div>
+    </header>
+
+    <div id="chat"></div>
+
+    <footer>
+      <textarea id="input" placeholder="Tanya sesuatu ke Mercury..."></textarea>
+      <button onclick="send()">➤</button>
+    </footer>
+  </div>
+
+  <script>
+    // =============================
+    // ISI API KEY GEMINI FREE TIER LU DISINI
+    // =============================
+    const API_KEY = "AIzaSyBnz659N8zvpZ7Yk4905JUFfEKHlBDledQ";
+
+    const MODEL = "gemini-1.5-turbo"; // Free Tier model
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("input");
+
+    const systemPrompt = `
+You are Mercury AI.
+Personality: calm, fast, logical, mission-control vibe.
+Answer in casual Indonesian.
+Keep answers short but complete.
+Use emojis lightly.
+If unsure, say unsure.
+`;
+
+    let history = [
+      { role: "user", parts: [{ text: systemPrompt }] },
+      { role: "model", parts: [{ text: "🛰️ Mercury AI online.\nTanya apa aja bro." }] }
+    ];
+
+    function add(role, text){
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "user" : "bot");
+      div.textContent = text;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function send(){
+      const text = input.value.trim();
+      if(!text) return;
+
+      if(API_KEY === "ISI_API_KEY_FREE_TIER_LU"){
+        add("bot", "⚠️ API Key belum diisi. Edit code dan isi const API_KEY.");
+        return;
+      }
+
+      input.value = "";
+      add("user", text);
+      history.push({ role: "user", parts: [{ text }] });
+
+      try{
+        const url = `https://api.generativelanguage.google/v1beta/models/${MODEL}:generateText`;
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + API_KEY,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ contents: history })
+        });
+
+        const data = await res.json();
+
+        if(res.status >= 400){
+          throw new Error(data.error?.message || "Request failed");
+        }
+
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "⚠️ No response.";
+        add("bot", reply);
+        history.push({ role: "model", parts: [{ text: reply }] });
+
+      }catch(err){
+        add("bot", "⚠️ Error: " + err.message);
+      }
+    }
+
+    input.addEventListener("keydown", (e)=>{
+      if(e.key === "Enter" && !e.shiftKey){
+        e.preventDefault();
+        send();
+      }
+    });
+
+    // initial
+    add("bot", "🛰️ Mercury AI online.\nTanya apa aja bro.");
+  </script>
+</body>
+</html>
